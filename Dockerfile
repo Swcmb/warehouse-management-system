@@ -14,17 +14,13 @@ COPY src ./src
 # 构建项目，跳过测试
 RUN mvn clean package -DskipTests -B
 
-# 第二阶段：运行应用
-FROM eclipse-temurin:8-jdk
+# 运行阶段（使用同一基础镜像，避免镜像源拉取问题）
+FROM maven:3.6-jdk-8
 
-# 设置工作目录
 WORKDIR /app
 
-# 从构建阶段复制生成的JAR文件
 COPY --from=builder /build/target/warehouse-0.0.1-SNAPSHOT.jar app.jar
 
-# 暴露应用端口
 EXPOSE 8888
 
-# 启动Spring Boot应用
 ENTRYPOINT ["java", "-jar", "app.jar"]
